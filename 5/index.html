@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Assignment 5</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .plain-headings h3, .plain-headings h4 { font-weight: 400; }
+    .plain-headings h3 { font-weight: 600; }
+    .grid-figs { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
+    .grid-figs figure { flex: 1 1 300px; max-width: 420px; margin: 0; }
+    .grid-figs figcaption, figure figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; text-align: center; }
+    figure.single { max-width: 420px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <main class="notebook">
+    <h1>SYDE572 Assignment 5</h1>
+
+    <p>This can be found at: <a href="https://e3kang.github.io">https://e3kang.github.io</a>.</p>
+
+    <p><strong>AI Usage:</strong> I used AI to format this website, including setting the fonts, headings, positions and displays of figures and tables.</p>
+
+    <h2>Question 1 - Value Iteration in Simple RL</h2>
+
+    <div class="point-section plain-headings">
+      <h3>(a) Provide a screenshot of your gridworld (It's okay if it has the policy arrows/colors in it!)</h3>
+
+      <div class="method-block">
+        <figure class="single">
+          <img src="screenshots/1a.png" alt="4x4 gridworld after value iteration converged with default parameters">
+          <figcaption>Default &gamma; = 0.95. Blue triangle: start. Green circle: goal. Red circle: lava. Grey cell: wall.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>Run the example visualizer with the following discount-factor values: 0:9; 0:7; 0:1; 0:001 (be sure to keep
+your delta value constant).</h3>
+
+      <div class="method-block">
+        <h4>Screenshots</h4>
+        <div class="grid-figs">
+          <figure>
+            <img src="screenshots/1b_01_factor_0.9.png" alt="Converged value iteration with gamma 0.9">
+            <figcaption>&gamma; = 0.9</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1b_02_factor_0.7.png" alt="Converged value iteration with gamma 0.7">
+            <figcaption>&gamma; = 0.7</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1b_03_factor_0.1.png" alt="Converged value iteration with gamma 0.1">
+            <figcaption>&gamma; = 0.1</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1b_04_factor_0.001.png" alt="Converged value iteration with gamma 0.001">
+            <figcaption>&gamma; = 0.001</figcaption>
+          </figure>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>&gamma;</th><th>Iterations to converge (&delta; = 0.0001)</th><th>Value of start state (1,1)</th></tr>
+            <tr><td>0.9</td><td>7</td><td>0.08</td></tr>
+            <tr><td>0.7</td><td>6</td><td>&minus;0.14</td></tr>
+            <tr><td>0.1</td><td>4</td><td>&minus;0.11</td></tr>
+            <tr><td>0.001</td><td>3</td><td>&minus;0.10</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <p><strong>(i) Comment on how the policy changes (i.e, does it always take the shortest path to the goal?). Explain what you observe. What does it tell you about how gamma a affects VI?</strong></p>
+
+      <div class="method-block">
+        <p>At high values of &gamma; (i.e. 0.9, 0.7), the policy does choose the most efficient path. Whatever direction it chooses is always in the direction of the objective, and even around the lava, the policy steers away in a way that still moves towards the reward. Since the state value of each cell is only discounted by a small amount for each unit, we can see it gradually increasing closer to the goal.</p>
+
+        <p>At &gamma; = 0.1, squares near the start don't point towards the reward, being in arbitrary directions. At &gamma; = 0.001, since future rewards are barely considered, the arrows mostly point in arbitrary directions other than around two steps of the goal. Additionally, the state value of each cell is negative except the one next to the reward. </p>
+        
+        <p>This shows that gamma affects VI by defining how short-sighted the state values are. At high values of gamma, the state values reflect the reward of 1 even further away in its values. At low values of gamma, each state values only take into account the squares next to it, and squares not next to the reward barely account for that reward.</p>
+      </div>
+
+      <h3>ii) Run the visualizer with gamma as 1</h3>
+      <p><strong>Run the visualizer with gamma as 1. Does Value Iteration converge to a policy (remember, if it doesn't converge in 500 iterations, the program will terminate automatically)? When gamma &ge; 1, Value Iteration is no longer theoretically guaranteed to converge. Thus, if it did converge in this case, explain why this might be. How might you change the gridworld so that VI would not converge?</strong></p>
+
+      <div class="method-block">
+        <h4>Screenshot</h4>
+        <figure class="single">
+          <img src="screenshots/1b_ii_factor_1.png" alt="Converged value iteration with gamma 1">
+          <figcaption>&gamma; = 1. Value iteration converged in 8 iterations (did not reach the 500-iteration limit).</figcaption>
+        </figure>
+      </div>
+
+      <div class="method-block">
+        <p>The program did converge (in 8 iterations at gamma = 1) and produced the same policy as gamma = 0.95. It converged because the goal and lava cells are terminal states, so once the agent walked there, there were no more actions and it terminated. Also, every non-terminal cell has a step reward of -0.1, so under that optimal policy every trajectory reaches the terminal state.</p>
+
+        <p>To make it not converge, you would need to make the goal non-terminal. With a gamma of 1, the agent would choose to step out of the reward node and back in, with the value monotonically increasing each time without limit (so it would hit the 500 iteration limit).</p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>c) Run the example visualizer with different delta values</h3>
+      <p><strong>Run the example visualizer with the following delta values: 1, 0.1, 0.01, 0.001, 0.0001 (be sure to keep your gamma value constant). What happens to the number of iterations taken to reach convergence as you decrease delta? Explain what you observe.</strong></p>
+
+      <div class="method-block">
+        <h4>Screenshots</h4>
+        <div class="grid-figs">
+          <figure>
+            <img src="screenshots/1c_01_delta_1.png" alt="Value iteration result with delta 1">
+            <figcaption>&delta; = 1 (1 iteration)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1c_02_delta_0.1.png" alt="Value iteration result with delta 0.1">
+            <figcaption>&delta; = 0.1 (4 iterations)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1c_03_delta_0.01.png" alt="Value iteration result with delta 0.01">
+            <figcaption>&delta; = 0.01 (6 iterations)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1c_04_delta_0.001.png" alt="Value iteration result with delta 0.001">
+            <figcaption>&delta; = 0.001 (7 iterations)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/1c_05_delta_0.0001.png" alt="Value iteration result with delta 0.0001">
+            <figcaption>&delta; = 0.0001 (8 iterations)</figcaption>
+          </figure>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>&delta;</th><th>Iterations to converge (&gamma; = 0.95)</th><th>Value of start state (1,1)</th></tr>
+            <tr><td>1</td><td>1</td><td>&minus;0.10</td></tr>
+            <tr><td>0.1</td><td>4</td><td>0.18</td></tr>
+            <tr><td>0.01</td><td>6</td><td>0.20</td></tr>
+            <tr><td>0.001</td><td>7</td><td>0.20</td></tr>
+            <tr><td>0.0001</td><td>8</td><td>0.20</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <p>As delta shrinks, the number of iterations grows. At delta = 1, only one iteration occurs, with a lot of directions being wrong. At lower deltas, the amount of iterations increases steadily until 8 at delta = 0.0001. However, by delta = 0.1, the policy is already identical to the fully converged one, and smaller deltas just refine the state values.</p>
+        
+        <p>This is because delta is the minimum change in state value required for another iteration. A larger minimum change means less iterations are allowed to take place. However, for a simple 4x4 grid, the choice of delta seems to not affect the policy after 0.1.</p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>d) Gridworld where the goal is unreachable</h3>
+      <p><strong>Instantiate a 4 &times; 4 gridworld with the agent starting at the bottom-left corner (location 1,1). Use walls such that it is impossible for the agent to reach the goal. Specifically, you should put three (and only three) walls in the cells immediately surrounding the agent's initial location. Place the goal in the top-right corner. Do not place any other goals, lava or walls. Leave all other parameters as their defaults. If you have done this correctly, gamma should have a value of 0.95. The transition function should be such that the agent will take the intended movement action (i.e. up, down, left or right) with probability 0.95 and with probability 0.05 will decide to move in a randomly-chosen perpendicular direction. The reward of every state that is not a goal or lava state is &minus;0.1. The reward of the lava state is &minus;1.0 and that of a goal state is +1.0.</strong></p>
+
+      <p><strong>i) Is the value function 0 at states that the agent cannot reach? Explain what you observe.</strong></p>
+
+      <div class="method-block">
+        <p>Every cell outside the start has a positive value, with arrows generally pointing towards the goal. Only the start cell is different, and it has a negative state value.</p>
+        <p>Value iteration sweeps over a set of states, and does not follow from start to end. The Bellman equations still apply to the unreachable cells, since those cells can transition to the reward node (even though those cells themselves are not reachable from the start). Only the start node cannot transition to the reward node, so the value is negative.</p>
+      </div>
+
+      <p><strong>ii) Does the initial state converge to a specific value? If so, prove that the value you obtained for the initial state is correct. Include a screenshot of your gridworld. Hint for ii: Recall the Bellman-backup formula for VI. What happens when you apply this formula iteratively to the initial state?</strong></p>
+
+      <figure class="single">
+          <img src="screenshots/1d.png" alt="4x4 gridworld with walls">
+          <figcaption>The updated agent layout with walls.</figcaption>
+        </figure>
+
+      <div class="method-block">
+        <h4>Answer</h4>
+        <p>The start state converges to <strong>V(1,1) = &minus;2.0</strong> (the program reports &minus;1.998, within the &delta; = 0.0001 stopping tolerance) after 136 iterations.</p>
+        <p><strong>Proof:</strong><br>Consider the start state s<sub>0</sub> = (1,1). Its right neighbour (2,1) and upper neighbour (1,2) are walls, and its left and lower neighbours are off the grid. Whatever action is chosen, both the intended direction and the perpendicular "slip" directions are blocked, so every action leaves the agent in s<sub>0</sub> with probability 1: <em>p(s<sub>0</sub> | s<sub>0</sub>, a) = 1</em> for all a. The state is not a goal or lava, so its reward is r = &minus;0.1.</p>
+        <p>Substituting into: <em>U<sup>k+1</sup>(s<sub>i</sub>) = r<sub>i</sub> + &gamma; &sum;<sub>j</sub> p<sub>ij</sub> U<sup>k</sup>(s<sub>j</sub>)</em>, the sum over successors collapses to the single term U<sup>k</sup>(s<sub>0</sub>).</p>
+        <div class="cell">V<sub>k+1</sub>(s<sub>0</sub>) = &minus;0.1 + 0.95 &middot; V<sub>k</sub>(s<sub>0</sub>),&nbsp;&nbsp;&nbsp;V<sub>0</sub>(s<sub>0</sub>) = 0</div>
+        <p>Representing the recursive formula as a relationship between term k and term 0.</p>
+        <div class="cell">V<sub>k</sub>(s<sub>0</sub>) = &minus;0.1 &middot; (1 + 0.95 + 0.95<sup>2</sup> + &hellip; + 0.95<sup>k&minus;1</sup>) = &minus;0.1 &middot; (1 &minus; 0.95<sup>k</sup>) / (1 &minus; 0.95) = &minus;2 (1 &minus; 0.95<sup>k</sup>)</div>
+        <p>Since 0.95<sup>k</sup> &rarr; 0 as k &rarr; &infin;, the sequence converges to</p>
+        <div class="cell">V(s<sub>0</sub>) = &minus;0.1 / (1 &minus; 0.95) = &minus;2</div>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>e) Gridworlds of increasing size</h3>
+      <p><strong>Instantiate gridworlds of the following sizes: 5 &times; 5, 10 &times; 10, 15 &times; 15, 20 &times; 20, and 25 &times; 25. Leave all parameters other than the width and height as their defaults.</strong></p>
+
+      <p><strong>i) What is the relationship between the number of states in the gridworld and the total time taken to run VI for each gridworld? (Reminder: The time for all iterations is printed in the console when you run the program). Include a table with the number of states and the times required for VI to run on each of these.</strong></p>
+
+      <div class="method-block">
+        <h4>Results</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Grid</th><th>Number of states |S|</th><th>Iterations</th><th>Run 1 (s)</th><th>Run 2 (s)</th><th>Run 3 (s)</th><th>Mean time (s)</th><th>Time per state (ms)</th></tr>
+            <tr><td>5 &times; 5</td><td>24</td><td>8</td><td>0.118</td><td>0.163</td><td>0.119</td><td>0.133</td><td>5.5</td></tr>
+            <tr><td>10 &times; 10</td><td>99</td><td>13</td><td>0.519</td><td>0.524</td><td>0.577</td><td>0.540</td><td>5.5</td></tr>
+            <tr><td>15 &times; 15</td><td>224</td><td>19</td><td>1.247</td><td>1.213</td><td>1.246</td><td>1.235</td><td>5.5</td></tr>
+            <tr><td>20 &times; 20</td><td>399</td><td>29</td><td>2.371</td><td>2.325</td><td>2.331</td><td>2.342</td><td>5.9</td></tr>
+            <tr><td>25 &times; 25</td><td>624</td><td>40</td><td>4.179</td><td>3.840</td><td>3.814</td><td>3.944</td><td>6.3</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <p>The run time grows almost linearly with the number of states. Going from 24 states to 624 states (26x more states) takes the time from 0.13 s to 3.94 s (30x more time), and the time per state stays nearly constant at about 5.5–6.3 ms (the slight upward drift in the per-state cost comes from the number of iterations also increasing with grid size). The total work is a little worse than linear, but far from quadratic.</p>
+      </div>
+
+      <p><strong>ii) Derive the time complexity (big O) of one iteration of the VI algorithm (pseudocode included below) with respect to the state space S and the action space A. Assume that V<sub>0</sub> is a constant and that V<sub>k&minus;1</sub> can be obtained in constant time for any state s.</strong></p>
+      <div class="cell">for each state s do<br>&nbsp;&nbsp;&nbsp;&nbsp;V<sub>k</sub>[s] = max<sub>a</sub> &sum;<sub>s'</sub> P(s'|s,a) (R(s,a,s') + &gamma;V<sub>k&minus;1</sub>[s'])</div>
+
+      <div class="method-block">
+        <h4>Answer</h4>
+        <p>Going through the terms inside out:</p>
+        <ul>
+          <li><strong>Computing P(s'|s,a)(R(s,a,s') + &gamma;V<sub>k&minus;1</sub>[s']):</strong> O(1), the lookup of V<sub>k&minus;1</sub>[s'] is assumed to be constant time and the remaining work is also constant time.</li>
+          <li><strong>Sum over s':</strong> Sums over every possible next state, so it has |S| terms and costs O(|S|).</li>
+          <li><strong>Max over a:</strong> Evaluated once for each of the |A| actions and the largest is kept, costing |A| &middot; O(|S|) = O(|S||A|).</li>
+          <li><strong>For each state s:</strong> Repeated for each of the |S| states.</li>
+        </ul>
+        <p>Multiplying the nested loops together, one iteration of value iteration costs</p>
+        <div class="cell">|S| &middot; |A| &middot; |S| &middot; O(1) = <strong>O(|S|<sup>2</sup> |A|)</strong></div>
+        <p>i.e. quadratic in the number of states and linear in the number of actions.</p>
+      </div>
+
+      <p><strong>iii) What is the relationship you observe between answers (i) and (ii)? Are your answers to both parts the same? Why or why not?</strong></p>
+
+      <div class="method-block">
+        <p>They are not the same. Part one shows that the actual time is around O(|S|), despite it theoretically being O(|S|<sup>2</sup>|A|). This occurred due to the particular structure of it being a grid. In a grid, an action from state s can only go to itself or one of its four neighbors (5 in total). Therefore, P(s'|s,a) is non-zero for only a handful of s' regardless of the grid size. The simple_rl implementation only sums over successor states it has actually recorded for (s,a), so the inner sum over s' becomes O(1) instead of O(|S|). Therefore, the cost per iteration is cut to O(|S| |A|).</p>
+        
+        <p>Furthermore, most of the measured time is not in value iteration, but the initial processing. The library estimates P(s'|s,a) by drawing 1000 random transitions for every state-action pair, which is linear in |S| and happens once. This dominates the run time. The rest of the work is a little worse than linear in |S|, but much better than quadratic.</p>
+      </div>
+    </div>
+
+    <h2>Question 2 - Q-learning with Simple RL</h2>
+    <div class="point-section plain-headings">
+      <h3>a) Conceptual Question</h3>
+      <p><strong>It is possible to run the Q-learning algorithm on various problems from the OpenAI Gym [https://gym.openai.com/]. (Fun fact: If you'd like to try it for yourself, you can check out the /examples/gym example.py in simple rl!). These problems include CartPole and MountainCar (from the classical control literature) and various popular Atari Games where the agent receives no information aside from the pixels on the screen and some measure of reward. Do you think the value-iteration algorithm (from Homework 1) could run on these domains? Why or why not? What specific features of the Q-learning algorithm allow it to be used on such domains?</strong></p>
+
+      <div class="method-block">
+        <p>No, value iteration could not run on these domains as it was used in Question 1. VI is a planning method for an MDP solved offline. Each Bellman backup V<sub>k+1</sub>(s) = max<sub>a</sub> &sum;<sub>s'</sub> P(s'|s,a)(R + &gamma;V<sub>k</sub>(s')) needs the transition probabilities P(s'|s,a) and the rewards for every state and action. It also sweeps every state in each iteration.</p>
+        
+        <p>Neither requirement holds, as the Gym environments don't expose a transition model. Furthermore, CartPole and MountainCar have continuous states (not finite, so cannot be iterated through), and Atari's state is a screen, which is too large to iterate through.</p>
+        
+        <p>Q-learning avoids these problems, since its update formula Q(s,a) ← (1 − α)Q(s,a) + α(r + γ maxa' Q(s',a')) only uses the transition that the agent experienced. It also only updates states the agent visited, so there is no need to enumerate through all of them (which wouldn't be possible in a cont. or very large state set). It also only learns the action value Q(s, a), instead of the value V(s), and chooses actions greedily without looking ahead.</p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>b) Try out different values of epsilon</h3>
+      <p><strong>(b) Try out different values of &epsilon; &isin; [0:01; 0:5; 0:99], keeping other values as their defaults, and report what trends you observe. Please include graphs of cumulative reward.</strong></p>
+
+      <div class="method-block">
+        <h4>Graphs</h4>
+        <div class="grid-figs">
+          <figure>
+            <img src="screenshots/2b_01_epsilon_0.01.png" alt="Cumulative reward with epsilon 0.01">
+            <figcaption>&epsilon; = 0.01</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2_default.png" alt="Cumulative reward with default epsilon 0.1">
+            <figcaption>&epsilon; = 0.1 (default)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2b_02_epsilon_0.5.png" alt="Cumulative reward with epsilon 0.5">
+            <figcaption>&epsilon; = 0.5</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2b_03_epsilon_0.99.png" alt="Cumulative reward with epsilon 0.99">
+            <figcaption>&epsilon; = 0.99</figcaption>
+          </figure>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>&epsilon;</th><th>Final cumulative reward</th><th>Eps ending at goal</th><th>Eps ending in lava</th><th>Reward/ep, ep 1&ndash;10</th><th>Reward/ep, ep 51&ndash;60</th></tr>
+            <tr><td>Random agent</td><td>&minus;613.6</td><td>0 / 300</td><td>273 / 300</td><td>&minus;10.7</td><td>&minus;10.3</td></tr>
+            <tr><td>0.01</td><td>&minus;498.8</td><td>72 / 300</td><td>216 / 300</td><td>&minus;9.8</td><td>&minus;6.1</td></tr>
+            <tr><td>0.1 (default)</td><td>&minus;490.5</td><td>60 / 300</td><td>230 / 300</td><td>&minus;7.7</td><td>&minus;7.5</td></tr>
+            <tr><td>0.5</td><td>&minus;357.6</td><td>15 / 300</td><td>279 / 300</td><td>&minus;6.8</td><td>&minus;5.1</td></tr>
+            <tr><td>0.99</td><td>&minus;581.5</td><td>0 / 300</td><td>280 / 300</td><td>&minus;9.5</td><td>&minus;11.0</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <h4>Trends</h4>
+        <p>Since &epsilon; is the probability of taking a random action over the greedy one, at &epsilon; = 0.01, the agent appears to learn the maze effectively. The slope of the Q-learning curve gets shallower, indicating per-episode reward improves. It reaches the goal in 72/300 episodes, which is significantly better than the default epsilon of 0.1.</p>
+
+        <p>At &epsilon; = 0.5, half the actions are random. The result is interesting as it has the highest cumulative reward of -358 but reaches the goal only 15/300 times. This shows that a higher chance of random actions results in the goal not being met most of the time. The high cumulative reward is because the randomness causes the agent to easily hit one of the 5 lava blocks. A lava block is -1 value, whereas each step costs 0.1, so failing fast into lava appears better than many steps.</p>
+        
+        <p>At &epsilon; = 0.99, the agent's moves are practically the same as the random one. The curve looks almost identical, and it does not reach the objective in any of the 300 episodes.</p>
+
+        <p>Overall, a lower &epsilon; value seems to allow for a higher amount of episodes that reach the goal. Cumulative reward seems to increase when &epsilon; increases, up until around somewhere around the middle (0.5, where the agent presumably terminates faster), after which it decreases until it matches the random agent. </p>
+      </div>
+
+      <p><strong>(i) What happens when epsilon is 1?</strong></p>
+
+      <div class="method-block">
+        <figure class="single">
+          <img src="screenshots/2b_i_epsilon_1.png" alt="Cumulative reward with epsilon 1">
+          <figcaption>&epsilon; = 1</figcaption>
+        </figure>
+        <p>With &epsilon; = 1 every action is chosen uniformly at random, so the Q-learning agent behaves exactly like the Random agent. The two curves have a very similar trend in their final cumulative reward (&minus;580 vs &minus;614), the agent reached the goal in 0 of 300 episodes and hit lava in 273, the same as the Random agent. The Q-table is still being updated after every step, but the learned values are never used to pick an action, so no learning shows up in the reward.</p>
+      </div>
+
+      <p><strong>(ii) What happens when epsilon is 0?</strong></p>
+
+      <div class="method-block">
+        <figure class="single">
+          <img src="screenshots/2b_ii_epsilon_0.png" alt="Cumulative reward with epsilon 0">
+          <figcaption>&epsilon; = 0</figcaption>
+        </figure>
+        <p>With &epsilon; = 0 the agent is purely greedy, so it only ever picks the best choice. However, it follows the trend closely and performed almost just as well as the epsilon = 0.01 agent, reaching the goal in 70 of 300 episodes and its per-episode reward improved from &minus;8.5 to &minus;6.6, essentially the same as &epsilon; = 0.01. This is because the Q-table is initialised to 0 and every step reward is negative, so an action that has never been tried (Q = 0) always looks better than one that has (Q &lt; 0). The greedy agent is naturally encouraged to try every untried action, which acts as a built-in exploration. There is also some randomness, since ties between equal Q-values are broken randomly, and the 5% slip adds some randomness.</p>
+        <p>The downside is that once a route to the goal has been found, a purely greedy agent will keep following it and never checks whether a shorter route exists, so it can get stuck with a suboptimal policy.</p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>c) Try out different values of alpha</h3>
+      <p><strong>(c) Try out different values of alpha which is part of the set [0:01; 0:5; 0:99], keeping other values as their defaults, and report what trends you observe. Include graphs of cumulative reward.</strong></p>
+
+      <div class="method-block">
+        <h4>Graphs</h4>
+        <div class="grid-figs">
+          <figure>
+            <img src="screenshots/2c_01_alpha_0.01.png" alt="Cumulative reward with alpha 0.01">
+            <figcaption>&alpha; = 0.01</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2_default.png" alt="Cumulative reward with default alpha 0.2">
+            <figcaption>&alpha; = 0.2 (default)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2c_02_alpha_0.5.png" alt="Cumulative reward with alpha 0.5">
+            <figcaption>&alpha; = 0.5</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2c_03_alpha_0.99.png" alt="Cumulative reward with alpha 0.99">
+            <figcaption>&alpha; = 0.99</figcaption>
+          </figure>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>&alpha;</th><th>Final cumulative reward</th><th>Eps ending at goal</th><th>Eps ending in lava</th><th>Reward/ep, eps 1&ndash;10</th><th>Reward/ep, eps 51&ndash;60</th></tr>
+            <tr><td>Random agent</td><td>&minus;613.6</td><td>0 / 300</td><td>273 / 300</td><td>&minus;10.7</td><td>&minus;10.3</td></tr>
+            <tr><td>0.01</td><td>&minus;718.1</td><td>15 / 300</td><td>234 / 300</td><td>&minus;10.6</td><td>&minus;12.4</td></tr>
+            <tr><td>0.2 (default)</td><td>&minus;490.5</td><td>60 / 300</td><td>230 / 300</td><td>&minus;7.7</td><td>&minus;7.5</td></tr>
+            <tr><td>0.5</td><td>&minus;365.6</td><td>101 / 300</td><td>194 / 300</td><td>&minus;7.7</td><td>&minus;3.9</td></tr>
+            <tr><td>0.99</td><td>&minus;272.4</td><td>143 / 300</td><td>153 / 300</td><td>&minus;5.8</td><td>&minus;1.7</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <h4>Trends</h4>
+        <p>As &alpha; (learning rate) increased, the amount of episodes ending at the goal steadily increased, and episodes ending in lava steadily decreased. The reward per episode also increased steadily. We can see the curve also begin to curve and flatten at high alphas, indicating learning and reaching the goal very quickly in later iterations.</p>
+
+        <p>At high &alpha; (0.99), the agent learns very fast and reaches the goal within a few steps in nearly every episode, indicated by its curve bending and flattening. At medium (0.5), the agent still performs well and its curve does bend but flattens less, indicating some learning but some room for improvement. On the other hand, at &alpha; = 0.01, each update only moves the Q-value by 1%, so after 60 episodes it has barely learned anything. Interestingly enough, the curve is underneath the random curve, so this agent performs worse than random since it makes a lot of steps per episode (each step costing 0.1). </p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>d) Exploration schemes</h3>
+      <p><strong>(d) Leaving all else default, play with the different exploration schemes (uniform and softmax), and report what you see. Describe how the agent learns and explain what you see in the graphs of cumulative reward.</strong></p>
+
+      <div class="method-block">
+        <h4>Graphs</h4>
+        <div class="grid-figs">
+          <figure>
+            <img src="screenshots/2d_01_explore_uniform.png" alt="Cumulative reward with uniform exploration">
+            <figcaption>Uniform (&epsilon;-greedy, &epsilon; = 0.1)</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/2d_02_explore_softmax.png" alt="Cumulative reward with softmax exploration">
+            <figcaption>Softmax (temperature 0.2)</figcaption>
+          </figure>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Exploration</th><th>Final cumulative reward</th><th>Eps ending at goal</th><th>Eps ending in lava</th><th>Reward/ep, eps 1&ndash;10</th><th>Reward/ep, eps 51&ndash;60</th></tr>
+            <tr><td>Uniform</td><td>&minus;490.5</td><td>60 / 300</td><td>230 / 300</td><td>&minus;7.7</td><td>&minus;7.5</td></tr>
+            <tr><td>Softmax</td><td>&minus;562.8</td><td>10 / 300</td><td>264 / 300</td><td>&minus;9.0</td><td>&minus;10.7</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <p>Agent learns by: Every step it picks an action using its exploration rule, executes it, observes the reward r and the next state s', and then updates the value of the pair it just left using the update rule: Q(s,a) &larr; (1 &minus; &alpha;)Q(s,a) + &alpha;(r + &gamma; max<sub>a'</sub> Q(s',a')). The +0.9 goal reward enters the table at the cell next to the goal first and then propagates one cell further back each time that cell is visited again, so the policy improves from the goal outwards. The exploration scheme only changes how the action is chosen from the current Q-values.</p>
+        
+        <p>As seen before, Uniform is &epsilon;-greedy, and takes the action with the highest Q-value with probability 0.9 (and a random one at 0.1). As soon as an action appears to be better (propagating from the goal outwards), Uniform will almost always pick it. Once a path to the goal is found, it is exploited, so we can see the uniform curve showing significant improvement in the reward by its curve flattening away from random. We can see that it also reached the goal 60 times out of 300, which is 6x better than softmax.</p>
+        
+
+        <p>Softmax instead draws an action with probability proportional to exp(Q(s,a)/&beta;) with a fixed temperature &beta; = 0.2 (&epsilon; is not used). At the start all Q-values = 0, so softmax is a uniform random policy. The Q-values in this maze only differ by tenths (the step cost is 0.1), and exp(0.1/0.2) &asymp; 1.65, so even after learning the best action, it is only sometimes chosen over the others. The softmax agent keeps acting mostly randomly, so it reached the goal only 10 times and its curve stays close to a straight line, like the Random curve with a slight bend.</p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>e) Annealing</h3>
+      <p><strong>(e) Explain in your own words what annealing in the algorithm does and why does it help learning. What do you see when you toggle it in the visualizer? No need to include graphs, just a description will sufice.</strong></p>
+
+      <div class="method-block">
+        <p>Annealing gradually shrinks &epsilon; and &alpha; as training goes on. In this implementation, after every step and every episode both are divided by 1 + (step number / 1000)(episode number + 1) / 2000, so they start at their given values and decay toward 0. Early in training the agent knows nothing, so a high &epsilon; (lots of random moves to explore and discover the goal) and a high &alpha; (initial guesses are less likely to be close to correct, so overwrite them faster) are useful. If we kept the same &epsilon; and &alpha; values throughout, random moves would cause a lava ending or waste steps, and a large &alpha; would overwrite good estimates with single noisy samples. Decaying them lets the agent shift from exploring to exploiting and lets the Q-values settle to stable numbers instead of jittering, which is what is needed for the values to converge.</p>
+        <p>In the visualizer (learning mode, 500 episodes), annealing made little visible difference. Without annealing (&epsilon; = 0.1, &alpha; = 0.2 throughout), the agent reached the goal in 371 of 497 episodes, and with it (&epsilon; = 0.1 -> 0.019, &alpha; = 0.2 -> 0.038), it reached the goal in 375 of 499. In both, the first 100 episodes are mostly exploring and ending in lava, then the agent finds the corridor at the top of the maze, the cells on that route turn blue (positive values), and the agent heads to the goal in almost every episode. With annealing, the late-episode behaviour is a bit more consistent, since random detours become rarer, but because the schedule decays slowly and the default &epsilon; = 0.1 is already small, it doesn't make much of a difference. In the 60-episode agent-mode runs, annealing gave 66 goals versus 60 without.</p>
+      </div>
+    </div>
+
+    <div class="point-section plain-headings">
+      <h3>f) Block off the agent with walls</h3>
+      <p><strong>(f) Like you did in the previous problem, please block of the agent with walls surrounding the starting point and see what happens as it learns. Include a graph of cumulative reward and describe what you see and why that happens.</strong></p>
+
+      <div class="method-block">
+        <p>The default maze already has a wall at (2,1), so I added walls at (1,2) and (2,2) to seal in the start cell (1,1) and left everything else at its defaults.</p>
+        <figure class="single">
+          <img src="screenshots/2f_walled_start.png" alt="Cumulative reward with the start cell walled in">
+          <figcaption>Start cell surrounded by walls</figcaption>
+        </figure>
+      </div>
+
+      <div class="method-block">
+        <p>It's hard to see the curves on the graph since both curves are the same perfectly straight line with no confidence band, ending at &minus;1200. Every action (including a slip) leaves the agent in the start cell, so no episode ever reaches the goal or lava. On every episode, the agent runs all 200 steps at &minus;0.1 per step, giving exactly &minus;20 per episode and &minus;1200 over 60 episodes, for both the Q-learning and Random agents. This is why you see a perfectly straight line decreasing from 0 to -1200 exactly over 60 episodes.</p>
+        <p>The Q-learning agent will update its table with s' = s and r = &minus;0.1 (step cost) on every step. Q(s<sub>0</sub>,a) converges to the same value &minus;0.1 / (1 &minus; 0.95) = &minus;2 for every action, which is the same value as the walled-in start state in Question 1 d) that we proved. </p>
+      </div>
+    </div>
+
+    <br><br><br>
+
+    <a href="../index.html">&larr; Back to portfolio</a>
+  </main>
+</body>
+</html>
